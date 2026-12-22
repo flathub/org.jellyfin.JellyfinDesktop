@@ -42,6 +42,8 @@ modules:
       - type: git
         url: https://github.com/jellyfin/jellyfin-desktop.git
         tag: v2.1.0-pre2
+        # the only submodule is mpvqt, used just for USE_STATIC_MPVQT=ON
+        disable-submodules: true
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$
