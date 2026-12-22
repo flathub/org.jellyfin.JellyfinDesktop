@@ -67,9 +67,11 @@ modules:
               - -Dalsa=disabled
               - -Dbuild-date=false
               - -Ddebug=false
+              - -Ddrm=enabled
               - -Dlibmpv=true
               - -Dlua=enabled
               - -Dmanpage-build=disabled
+              - -Dvaapi-drm=enabled
             cleanup:
               - /share/applications
               - /share/bash-completion
@@ -167,3 +169,34 @@ modules:
                       project-id: 9265
                       stable-only: true
                       url-template: https://www.freedesktop.org/software/uchardet/releases/uchardet-$version.tar.xz
+
+              # mpv needs libdisplay-info for its drm feature. Without it
+              # vaapi-drm is off and the vaapi-copy hwdec can not create a device.
+              - name: libdisplay-info
+                buildsystem: meson
+                cleanup:
+                  - /bin
+                sources:
+                  - type: archive
+                    url: https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.4.0/downloads/libdisplay-info-0.4.0.tar.xz
+                    sha256: 43b180baa143e2035654759d84e2b2f5ee77d5fe817c423838c7fe59c0d68459
+                    x-checker-data:
+                      type: json
+                      url: https://gitlab.freedesktop.org/api/v4/projects/emersion%2Flibdisplay-info/releases
+                      version-query: .[0].tag_name
+                      timestamp-query: .[0].released_at
+                      url-query: .[0].assets.links[] | select(.name | test("^libdisplay-info-\\Q\($version)\\E\\.tar\\.xz$"))
+                        | .direct_asset_url
+                modules:
+                  - name: hwdata
+                    buildsystem: autotools
+                    sources:
+                      - type: archive
+                        archive-type: tar
+                        url: https://api.github.com/repos/vcrhonek/hwdata/tarball/v0.414
+                        sha256: 9e0f07fdc6c10582664eed4f924ad534b3ac7bdf172a70307b8a50b006e0bc74
+                        x-checker-data:
+                          type: github
+                          repo: vcrhonek/hwdata
+                          tag-pattern: ^v(.+)$
+                          source-archive: tarball
