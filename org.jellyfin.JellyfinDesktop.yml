@@ -12,6 +12,9 @@ finish-args:
   - --share=ipc
   - --share=network
   - --device=dri
+  - --device-if=all:!has-input-device
+  - --device=input
+  - --filesystem=/run/udev:ro
   - --talk-name=org.freedesktop.ScreenSaver
   - --own-name=org.mpris.MediaPlayer2.JellyfinDesktop.*
 cleanup:
